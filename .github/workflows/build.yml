@@ -23,15 +23,43 @@ jobs:
           import os
           files={}
           files['settings.gradle']="rootProject.name='AlfanarTV'\ninclude ':app'\n"
-          files['build.gradle']="""buildscript{repositories{google();mavenCentral()}dependencies{classpath 'com.android.tools.build:gradle:8.5.2'}}
-          allprojects{repositories{google();mavenCentral()}}
+          files['build.gradle']="""buildscript {
+              repositories {
+                  google()
+                  mavenCentral()
+              }
+              dependencies {
+                  classpath 'com.android.tools.build:gradle:8.5.2'
+              }
+          }
+          allprojects {
+              repositories {
+                  google()
+                  mavenCentral()
+              }
+          }
           """
           files['app/build.gradle']="""apply plugin: 'com.android.application'
-          android{namespace 'com.alfanar.tv';compileSdk 34
-           defaultConfig{applicationId 'com.alfanar.tv';minSdk 21;targetSdk 34;versionCode 1;versionName '1.0'}
-           buildTypes{release{minifyEnabled false}debug{minifyEnabled false}}
-           compileOptions{sourceCompatibility JavaVersion.VERSION_17;targetCompatibility JavaVersion.VERSION_17}}
-          dependencies{implementation 'androidx.media3:media3-exoplayer:1.4.1';implementation 'androidx.media3:media3-exoplayer-hls:1.4.1';implementation 'androidx.media3:media3-ui:1.4.1'}
+          android {
+              namespace 'com.alfanar.tv'
+              compileSdk 34
+              defaultConfig {
+                  applicationId 'com.alfanar.tv'
+                  minSdk 21
+                  targetSdk 34
+                  versionCode 1
+                  versionName '1.0'
+              }
+              compileOptions {
+                  sourceCompatibility JavaVersion.VERSION_17
+                  targetCompatibility JavaVersion.VERSION_17
+              }
+          }
+          dependencies {
+              implementation 'androidx.media3:media3-exoplayer:1.4.1'
+              implementation 'androidx.media3:media3-exoplayer-hls:1.4.1'
+              implementation 'androidx.media3:media3-ui:1.4.1'
+          }
           """
           files['app/src/main/AndroidManifest.xml']="""<?xml version="1.0" encoding="utf-8"?>
           <manifest xmlns:android="http://schemas.android.com/apk/res/android">
