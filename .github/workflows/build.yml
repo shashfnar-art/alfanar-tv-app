@@ -235,7 +235,7 @@ jobs:
            void flip(int d){if(shown.isEmpty())return;playIdx=(playIdx+d+shown.size())%shown.size();String[] c=shown.get(playIdx);
             Toast.makeText(this,(playIdx+1)+" - "+c[1],Toast.LENGTH_SHORT).show();
             if(player!=null)player.release();play(c);}
-           public void onBackPressed(){if(playing){playing=false;if(player!=null)player.release();section(mode.equals("episode")?"series":mode);}else if(screenName.equals("home")||screenName.equals("login")){finish();}else home();}else home();}
+           public void onBackPressed(){if(playing){playing=false;if(player!=null)player.release();section(mode.equals("episode")?"series":mode);}else if(screenName.equals("home")||screenName.equals("login")){finish();}else home();}
            protected void onDestroy(){if(player!=null)player.release();super.onDestroy();}
           }
           '''
