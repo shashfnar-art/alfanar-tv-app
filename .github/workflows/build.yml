@@ -81,53 +81,82 @@ jobs:
           """
           files['app/src/main/java/com/alfanar/tv/MainActivity.java']=r'''
           package com.alfanar.tv;
-          import android.app.*;import android.content.*;import android.graphics.Color;import android.os.*;import android.text.InputType;import android.view.*;import android.widget.*;
+          import android.app.*;import android.content.*;import android.graphics.Color;import android.graphics.drawable.ColorDrawable;import android.os.*;import android.text.*;import android.view.*;import android.widget.*;
           import androidx.media3.common.*;import androidx.media3.exoplayer.*;import androidx.media3.ui.PlayerView;
           import org.json.*;import java.io.*;import java.net.*;import java.util.*;
           public class MainActivity extends Activity{
            static final String CONFIG="https://raw.githubusercontent.com/shashfnar-art/alfanar-tv-app/main/config.json";
-           SharedPreferences sp;String server="",user="",pass="";List<String[]> cats=new ArrayList<>(),all=new ArrayList<>(),shown=new ArrayList<>();
+           SharedPreferences sp;String server="",user="",pass="",mode="live",code="";
+           List<String[]> cats=new ArrayList<>(),all=new ArrayList<>(),shown=new ArrayList<>();
+           Map<String,List<String[]>> catCache=new HashMap<>(),itemCache=new HashMap<>();
            ListView catList,chList;TextView title;FrameLayout root;ExoPlayer player;boolean playing=false;
            protected void onCreate(Bundle b){super.onCreate(b);sp=getSharedPreferences("a",0);root=new FrameLayout(this);root.setBackgroundColor(Color.rgb(11,18,32));setContentView(root);login();}
-           TextView tv(String s,int size){TextView t=new TextView(this);t.setText(s);t.setTextColor(Color.WHITE);t.setTextSize(size);t.setGravity(Gravity.CENTER);return t;}
-           Button btn(String s){Button b=new Button(this);b.setText(s);b.setTextSize(20);b.setFocusable(true);return b;}
+           TextView tv(String s,int z){TextView t=new TextView(this);t.setText(s);t.setTextColor(Color.WHITE);t.setTextSize(z);t.setGravity(Gravity.CENTER);return t;}
+           Button btn(String s){Button b=new Button(this);b.setText(s);b.setTextSize(17);b.setFocusable(true);b.setTextColor(Color.WHITE);b.setBackgroundColor(Color.rgb(30,41,59));b.setPadding(18,8,18,8);return b;}
            void login(){root.removeAllViews();LinearLayout l=new LinearLayout(this);l.setOrientation(LinearLayout.VERTICAL);l.setGravity(Gravity.CENTER);l.setPadding(80,40,80,40);
-            l.addView(tv("الفنار TV",42));l.addView(tv("ادخل رمز الاشتراك",22));
+            l.addView(tv("★ الفنار TV",42));l.addView(tv("ادخل رمز الاشتراك",22));
             EditText e=new EditText(this);e.setHint("123456");e.setInputType(InputType.TYPE_CLASS_NUMBER);e.setGravity(Gravity.CENTER);e.setTextSize(32);e.setTextColor(Color.WHITE);e.setHintTextColor(Color.GRAY);e.setText(sp.getString("code",""));l.addView(e);
             Button go=btn("دخول");l.addView(go);TextView msg=tv("",18);l.addView(msg);root.addView(l);e.requestFocus();
-            go.setOnClickListener(v->{String code=e.getText().toString().trim();msg.setText("جاري التحقق...");new Thread(()->{try{
-             JSONObject c=new JSONObject(read(CONFIG));server=c.getString("server").replaceAll("/$","");
-             JSONObject users=c.getJSONObject("users");if(!users.has(code))throw new Exception("الرمز غير صحيح");
-             JSONObject u=users.getJSONObject(code);user=u.getString("username");pass=u.getString("password");
-             sp.edit().putString("code",code).apply();loadData();runOnUiThread(this::home);
-            }catch(Exception ex){runOnUiThread(()->msg.setText(ex.getMessage()));}}).start();});}
-           String read(String url)throws Exception{HttpURLConnection h=(HttpURLConnection)new URL(url).openConnection();h.setConnectTimeout(10000);h.setReadTimeout(15000);BufferedReader r=new BufferedReader(new InputStreamReader(h.getInputStream(),"UTF-8"));StringBuilder s=new StringBuilder();String line;while((line=r.readLine())!=null)s.append(line);return s.toString();}
-           String api(String action)throws Exception{return read(server+"/player_api.php?username="+URLEncoder.encode(user,"UTF-8")+"&password="+URLEncoder.encode(pass,"UTF-8")+"&action="+action);}
-           void loadData()throws Exception{cats.clear();all.clear();cats.add(new String[]{"fav","★ المفضلة"});
-            JSONArray a=new JSONArray(api("get_live_categories"));for(int i=0;i<a.length();i++){JSONObject o=a.getJSONObject(i);cats.add(new String[]{o.optString("category_id"),o.optString("category_name")});}
-            JSONArray s=new JSONArray(api("get_live_streams"));for(int i=0;i<s.length();i++){JSONObject o=s.getJSONObject(i);all.add(new String[]{o.optString("stream_id"),o.optString("name"),o.optString("category_id")});}}
-           ArrayAdapter<String> adapter(List<String> items){return new ArrayAdapter<String>(this,android.R.layout.simple_list_item_1,items){public View getView(int p,View v,ViewGroup g){View x=super.getView(p,v,g);TextView t=(TextView)x;t.setTextColor(Color.WHITE);t.setTextSize(20);t.setPadding(20,18,20,18);t.setBackgroundColor(Color.TRANSPARENT);return x;}};}
-           void home(){root.removeAllViews();LinearLayout main=new LinearLayout(this);main.setOrientation(LinearLayout.VERTICAL);
-            LinearLayout top=new LinearLayout(this);top.setGravity(Gravity.CENTER_VERTICAL);title=tv("الفنار TV",26);title.setGravity(Gravity.RIGHT);
-            Button search=btn("بحث");Button last=btn("آخر قناة");Button out=btn("خروج");
-            top.addView(out);top.addView(last);top.addView(search);top.addView(title,new LinearLayout.LayoutParams(0,-2,1));main.addView(top);
+            go.setOnClickListener(v->{code=e.getText().toString().trim();msg.setText("جاري التحقق...");new Thread(()->{try{fetchConfig(code);loadMode("live");runOnUiThread(this::home);}catch(Exception ex){runOnUiThread(()->msg.setText("خطأ: "+ex.getMessage()));}}).start();});}
+           void fetchConfig(String c)throws Exception{JSONObject j=new JSONObject(read(CONFIG+"?t="+System.currentTimeMillis()));server=j.getString("server").replaceAll("/$","");JSONObject u=j.getJSONObject("users");if(!u.has(c))throw new Exception("الرمز غير صحيح");JSONObject o=u.getJSONObject(c);user=o.getString("username");pass=o.getString("password");sp.edit().putString("code",c).apply();}
+           String read(String url)throws Exception{HttpURLConnection h=(HttpURLConnection)new URL(url).openConnection();h.setConnectTimeout(10000);h.setReadTimeout(20000);BufferedReader r=new BufferedReader(new InputStreamReader(h.getInputStream(),"UTF-8"));StringBuilder s=new StringBuilder();String x;while((x=r.readLine())!=null)s.append(x);return s.toString();}
+           String api(String a)throws Exception{return read(server+"/player_api.php?username="+URLEncoder.encode(user,"UTF-8")+"&password="+URLEncoder.encode(pass,"UTF-8")+"&action="+a);}
+           void loadMode(String m)throws Exception{mode=m;if(catCache.containsKey(m)){cats=catCache.get(m);all=itemCache.get(m);return;}
+            List<String[]> cs=new ArrayList<>(),it=new ArrayList<>();
+            String ca=m.equals("live")?"get_live_categories":m.equals("vod")?"get_vod_categories":"get_series_categories";
+            String ia=m.equals("live")?"get_live_streams":m.equals("vod")?"get_vod_streams":"get_series";
+            JSONArray a=new JSONArray(api(ca));for(int i=0;i<a.length();i++){JSONObject o=a.getJSONObject(i);cs.add(new String[]{o.optString("category_id"),o.optString("category_name")});}
+            JSONArray s=new JSONArray(api(ia));for(int i=0;i<s.length();i++){JSONObject o=s.getJSONObject(i);String id=m.equals("series")?o.optString("series_id"):o.optString("stream_id");it.add(new String[]{id,o.optString("name"),o.optString("category_id"),o.optString("container_extension","mp4"),m});}
+            catCache.put(m,cs);itemCache.put(m,it);cats=cs;all=it;}
+           ArrayAdapter<String> adapter(List<String> items){return new ArrayAdapter<String>(this,android.R.layout.simple_list_item_1,items){public View getView(int p,View v,ViewGroup g){TextView t=(TextView)super.getView(p,v,g);t.setTextColor(Color.WHITE);t.setTextSize(19);t.setSingleLine(true);t.setEllipsize(TextUtils.TruncateAt.END);t.setGravity(Gravity.RIGHT|Gravity.CENTER_VERTICAL);t.setPadding(20,16,20,16);return t;}};}
+           ListView list(){ListView l=new ListView(this);l.setSelector(new ColorDrawable(Color.rgb(245,179,1)));l.setDivider(new ColorDrawable(Color.rgb(51,65,85)));l.setDividerHeight(1);l.setBackgroundColor(Color.rgb(15,23,42));return l;}
+           void home(){root.removeAllViews();LinearLayout main=new LinearLayout(this);main.setOrientation(LinearLayout.VERTICAL);main.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+            HorizontalScrollView hs=new HorizontalScrollView(this);LinearLayout top=new LinearLayout(this);top.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);top.setPadding(8,8,8,8);
+            String[][] menus={{"📺 بث مباشر","live"},{"🎬 افلام","vod"},{"🍿 مسلسلات","series"},{"★ المفضلة","fav"},{"☰ قائمتي","mylist"},{"🔍 بحث","search"},{"🔄 تحديث","update"},{"⚙ الاعدادات","settings"},{"خروج","out"}};
+            for(String[] m:menus){Button b=btn(m[0]);b.setOnClickListener(v->menu(m[1]));top.addView(b);}
+            hs.addView(top);main.addView(hs);
+            title=tv("الفنار TV",24);title.setGravity(Gravity.RIGHT);title.setPadding(20,6,20,6);main.addView(title);
             LinearLayout body=new LinearLayout(this);body.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
-            catList=new ListView(this);chList=new ListView(this);
-            body.addView(catList,new LinearLayout.LayoutParams(360,-1));body.addView(chList,new LinearLayout.LayoutParams(0,-1,1));main.addView(body,new LinearLayout.LayoutParams(-1,0,1));root.addView(main);
-            List<String> cn=new ArrayList<>();for(String[] c:cats)cn.add(c[1]);catList.setAdapter(adapter(cn));
+            catList=list();chList=list();body.addView(catList,new LinearLayout.LayoutParams(340,-1));body.addView(chList,new LinearLayout.LayoutParams(0,-1,1));
+            main.addView(body,new LinearLayout.LayoutParams(-1,0,1));root.addView(main);
             catList.setOnItemClickListener((p,v,i,id)->showCat(cats.get(i)[0],cats.get(i)[1]));
-            chList.setOnItemClickListener((p,v,i,id)->play(shown.get(i)));
+            chList.setOnItemClickListener((p,v,i,id)->openItem(shown.get(i)));
             chList.setOnItemLongClickListener((p,v,i,id)->{toggleFav(shown.get(i));return true;});
-            search.setOnClickListener(v->search());last.setOnClickListener(v->{String id=sp.getString("last","");for(String[] c:all)if(c[0].equals(id))play(c);});
-            out.setOnClickListener(v->{sp.edit().remove("code").apply();login();});
-            if(cats.size()>1){showCat(cats.get(1)[0],cats.get(1)[1]);catList.requestFocus();catList.setSelection(1);}}
-           void showCat(String id,String name){title.setText(name);shown.clear();Set<String> fav=sp.getStringSet("fav",new HashSet<>());
-            for(String[] c:all)if(id.equals("fav")?fav.contains(c[0]):c[2].equals(id))shown.add(c);
-            List<String> n=new ArrayList<>();for(String[] c:shown)n.add((fav.contains(c[0])?"★ ":"")+c[1]);chList.setAdapter(adapter(n));}
-           void toggleFav(String[] c){Set<String> f=new HashSet<>(sp.getStringSet("fav",new HashSet<>()));if(f.contains(c[0])){f.remove(c[0]);Toast.makeText(this,"انحذفت من المفضلة",0).show();}else{f.add(c[0]);Toast.makeText(this,"انضافت للمفضلة ★",0).show();}sp.edit().putStringSet("fav",f).apply();}
-           void search(){EditText e=new EditText(this);e.setHint("اسم القناة");new AlertDialog.Builder(this).setTitle("بحث").setView(e).setPositiveButton("بحث",(d,w)->{String q=e.getText().toString().toLowerCase();shown.clear();for(String[] c:all)if(c[1].toLowerCase().contains(q))shown.add(c);List<String> n=new ArrayList<>();for(String[] c:shown)n.add(c[1]);chList.setAdapter(adapter(n));title.setText("نتائج البحث");chList.requestFocus();}).setNegativeButton("الغاء",null).show();}
-           void play(String[] c){sp.edit().putString("last",c[0]).apply();playing=true;root.removeAllViews();PlayerView pv=new PlayerView(this);pv.setUseController(true);root.addView(pv);
-            player=new ExoPlayer.Builder(this).build();pv.setPlayer(player);String url=server+"/live/"+user+"/"+pass+"/"+c[0]+".m3u8";
+            refreshCats();}
+           void refreshCats(){List<String> n=new ArrayList<>();for(String[] c:cats)n.add(c[1]);catList.setAdapter(adapter(n));
+            if(!cats.isEmpty()){showCat(cats.get(0)[0],cats.get(0)[1]);catList.requestFocus();catList.setSelection(0);}}
+           void menu(String m){if(m.equals("search")){search();return;}if(m.equals("out")){sp.edit().remove("code").apply();login();return;}
+            if(m.equals("settings")){settings();return;}
+            if(m.equals("fav")||m.equals("mylist")){showSaved(m);return;}
+            title.setText("جاري التحميل...");
+            new Thread(()->{try{if(m.equals("update")){fetchConfig(code);catCache.clear();itemCache.clear();loadMode(mode);}else loadMode(m);runOnUiThread(this::home);}catch(Exception e){runOnUiThread(()->title.setText("خطأ بالتحميل"));}}).start();}
+           void showSaved(String kind){Set<String> set=sp.getStringSet(kind,new HashSet<>());shown.clear();
+            for(List<String[]> items:itemCache.values())for(String[] c:items)if(set.contains(c[4]+":"+c[0]))shown.add(c);
+            title.setText(kind.equals("fav")?"★ المفضلة":"☰ قائمتي");showShown();chList.requestFocus();}
+           void settings(){String[] o={"تغيير الرمز","مسح المفضلة","مسح قائمتي","عن التطبيق"};
+            new AlertDialog.Builder(this).setTitle("⚙ الاعدادات").setItems(o,(d,w)->{if(w==0)login();if(w==1)sp.edit().remove("fav").apply();if(w==2)sp.edit().remove("mylist").apply();
+             if(w==3)Toast.makeText(this,"الفنار TV - خفيف وسريع",1).show();}).show();}
+           void showCat(String id,String name){title.setText(name);shown.clear();for(String[] c:all)if(c[2].equals(id))shown.add(c);showShown();}
+           void showShown(){Set<String> f=sp.getStringSet("fav",new HashSet<>());List<String> n=new ArrayList<>();
+            for(String[] c:shown)n.add(c[1]+(f.contains(c[4]+":"+c[0])?"  ★":""));chList.setAdapter(adapter(n));}
+           void toggleFav(String[] c){Set<String> f=new HashSet<>(sp.getStringSet("fav",new HashSet<>()));String k=c[4]+":"+c[0];
+            if(f.contains(k)){f.remove(k);Toast.makeText(this,"انحذفت من المفضلة",0).show();}else{f.add(k);Toast.makeText(this,"انضافت للمفضلة ★",0).show();}
+            sp.edit().putStringSet("fav",f).apply();showShown();}
+           void addMyList(String[] c){Set<String> f=new HashSet<>(sp.getStringSet("mylist",new HashSet<>()));f.add(c[4]+":"+c[0]);sp.edit().putStringSet("mylist",f).apply();}
+           void search(){EditText e=new EditText(this);e.setHint("اسم القناة او الفيلم");
+            new AlertDialog.Builder(this).setTitle("🔍 بحث").setView(e).setPositiveButton("بحث",(d,w)->{String q=e.getText().toString().toLowerCase();shown.clear();
+             for(String[] c:all)if(c[1].toLowerCase().contains(q))shown.add(c);title.setText("نتائج البحث");showShown();chList.requestFocus();}).setNegativeButton("الغاء",null).show();}
+           void openItem(String[] c){addMyList(c);if(c[4].equals("series")){title.setText("جاري جلب الحلقات...");
+             new Thread(()->{try{JSONObject j=new JSONObject(api("get_series_info&series_id="+c[0]));JSONObject eps=j.optJSONObject("episodes");List<String[]> list=new ArrayList<>();
+              if(eps!=null){Iterator<String> ks=eps.keys();while(ks.hasNext()){String season=ks.next();JSONArray a=eps.getJSONArray(season);
+               for(int i=0;i<a.length();i++){JSONObject o=a.getJSONObject(i);list.add(new String[]{o.optString("id"),"موسم "+season+" - "+o.optString("title"),"",o.optString("container_extension","mp4"),"episode"});}}}
+              runOnUiThread(()->{shown=list;title.setText(c[1]);showShown();chList.requestFocus();});}catch(Exception e){runOnUiThread(()->title.setText("خطأ بجلب الحلقات"));}}).start();return;}
+            play(c);}
+           void play(String[] c){playing=true;root.removeAllViews();PlayerView pv=new PlayerView(this);pv.setUseController(true);root.addView(pv);
+            player=new ExoPlayer.Builder(this).build();pv.setPlayer(player);String url;
+            if(c[4].equals("live"))url=server+"/live/"+user+"/"+pass+"/"+c[0]+".m3u8";
+            else if(c[4].equals("vod"))url=server+"/movie/"+user+"/"+pass+"/"+c[0]+"."+c[3];
+            else url=server+"/series/"+user+"/"+pass+"/"+c[0]+"."+c[3];
             player.setMediaItem(MediaItem.fromUri(url));player.prepare();player.play();pv.requestFocus();}
            public void onBackPressed(){if(playing){playing=false;if(player!=null)player.release();home();}else super.onBackPressed();}
            protected void onDestroy(){if(player!=null)player.release();super.onDestroy();}
