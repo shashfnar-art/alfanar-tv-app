@@ -23,6 +23,7 @@ jobs:
           import os
           files={}
           files['settings.gradle']="rootProject.name='AlfanarTV'\ninclude ':app'\n"
+          files['gradle.properties']='android.useAndroidX=true\n'
           files['build.gradle']="""buildscript {
               repositories {
                   google()
