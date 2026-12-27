@@ -1,6 +1,9 @@
 {
-  "server": "http://SERVER:PORT",
+  "server": "http://vivaanmoj210.site:2052",
   "users": {
-    "123456": {"username": "USER1", "password": "PASS1"}
+    "123456": {
+      "username": "14140378369811",
+      "password": "14233721355836"
+    }
   }
 }
