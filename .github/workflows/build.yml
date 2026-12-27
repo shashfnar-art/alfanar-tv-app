@@ -92,11 +92,12 @@ jobs:
            ListView catList;GridView grid;ListView chList;TextView title;FrameLayout root;ExoPlayer player;boolean playing=false;
            protected void onCreate(Bundle b){super.onCreate(b);sp=getSharedPreferences("a",0);root=new FrameLayout(this);root.setBackgroundColor(Color.rgb(2,6,60));setContentView(root);login();}
            TextView tv(String s,int z){TextView t=new TextView(this);t.setText(s);t.setTextColor(Color.WHITE);t.setTextSize(z);t.setGravity(Gravity.CENTER);return t;}
-           Button btn(String s){Button b=new Button(this);b.setText(s);b.setTextSize(20);b.setFocusable(true);b.setTextColor(Color.WHITE);b.setBackgroundColor(Color.TRANSPARENT);b.setGravity(Gravity.RIGHT|Gravity.CENTER_VERTICAL);b.setPadding(20,14,20,14);return b;}
+           Button btn(String s){Button b=new Button(this);b.setText(s);b.setTextSize(20);b.setFocusable(true);b.setTextColor(Color.WHITE);b.setBackgroundColor(Color.TRANSPARENT);b.setGravity(Gravity.RIGHT|Gravity.CENTER_VERTICAL);b.setPadding(20,14,20,14);focusFx(b);return b;}
+           void focusFx(View v){v.setOnFocusChangeListener((x,has)->{if(has){x.setBackgroundColor(Color.rgb(245,179,1));if(x instanceof TextView)((TextView)x).setTextColor(Color.BLACK);x.setScaleX(1.06f);x.setScaleY(1.06f);}else{x.setBackgroundColor(Color.TRANSPARENT);if(x instanceof TextView)((TextView)x).setTextColor(Color.WHITE);x.setScaleX(1f);x.setScaleY(1f);}});}
            void login(){root.removeAllViews();LinearLayout l=new LinearLayout(this);l.setOrientation(LinearLayout.VERTICAL);l.setGravity(Gravity.CENTER);l.setPadding(80,40,80,40);
-            l.addView(tv("★ الفنار TV",44));l.addView(tv("ادخل رمز الاشتراك",22));
-            EditText e=new EditText(this);e.setHint("123456");e.setInputType(InputType.TYPE_CLASS_NUMBER);e.setGravity(Gravity.CENTER);e.setTextSize(32);e.setTextColor(Color.WHITE);e.setHintTextColor(Color.GRAY);e.setText(sp.getString("code",""));l.addView(e);
-            Button go=btn("دخول");go.setGravity(Gravity.CENTER);l.addView(go);TextView msg=tv("",18);l.addView(msg);root.addView(l);e.requestFocus();
+            l.addView(tv("الفنار TV",44));l.addView(tv("ادخل رمز الاشتراك",22));
+            EditText e=new EditText(this);e.setHint("123456");e.setInputType(InputType.TYPE_CLASS_NUMBER);e.setGravity(Gravity.CENTER);e.setTextSize(32);e.setTextColor(Color.WHITE);e.setHintTextColor(Color.GRAY);e.setText(sp.getString("code",""));e.setBackgroundColor(Color.rgb(30,41,59));e.setPadding(20,16,20,16);focusFx(e);l.addView(e);
+            Button go=btn("دخول");go.setGravity(Gravity.CENTER);go.setBackgroundColor(Color.rgb(30,41,59));l.addView(go);TextView msg=tv("",18);l.addView(msg);root.addView(l);e.requestFocus();
             go.setOnClickListener(v->{code=e.getText().toString().trim();msg.setText("جاري التحقق...");new Thread(()->{try{fetchConfig(code);loadMode("vod");loadMode("series");runOnUiThread(this::home);}catch(Exception ex){runOnUiThread(()->msg.setText("خطأ: "+ex.getMessage()));}}).start();});}
            void fetchConfig(String c)throws Exception{JSONObject j=new JSONObject(read(CONFIG+"?t="+System.currentTimeMillis()));server=j.getString("server").replaceAll("/$","");JSONObject u=j.getJSONObject("users");if(!u.has(c))throw new Exception("الرمز غير صحيح");JSONObject o=u.getJSONObject(c);user=o.getString("username");pass=o.getString("password");sp.edit().putString("code",c).apply();}
            String read(String url)throws Exception{HttpURLConnection h=(HttpURLConnection)new URL(url).openConnection();h.setConnectTimeout(10000);h.setReadTimeout(25000);BufferedReader r=new BufferedReader(new InputStreamReader(h.getInputStream(),"UTF-8"));StringBuilder s=new StringBuilder();String x;while((x=r.readLine())!=null)s.append(x);return s.toString();}
@@ -111,8 +112,8 @@ jobs:
              it.add(new String[]{id,o.optString("name"),o.optString("category_id"),o.optString("container_extension","mp4"),m,icon,o.optString("rating")});}
             catCache.put(m,cs);itemCache.put(m,it);cats=cs;all=it;}
            LinearLayout sidebar(){LinearLayout side=new LinearLayout(this);side.setOrientation(LinearLayout.VERTICAL);side.setBackgroundColor(Color.rgb(25,5,35));side.setPadding(16,24,16,16);
-            TextView logo=tv("★\nالفنار TV",30);logo.setTextColor(Color.rgb(245,179,1));side.addView(logo);
-            String[][] menus={{"قنوات التلفزيون 📺","live"},{"الأفلام 🎞","vod"},{"المسلسلات 🎬","series"},{"المفضلة ♡","fav"},{"قائمتي ☰","mylist"},{"تحديث 🔄","update"},{"الاعدادات ⚙","settings"},{"خروج","out"}};
+            TextView logo=tv("الفنار TV",30);logo.setTextColor(Color.rgb(245,179,1));side.addView(logo);
+            String[][] menus={{"قنوات التلفزيون","live"},{"الأفلام","vod"},{"المسلسلات","series"},{"المفضلة","fav"},{"قائمتي","mylist"},{"تحديث","update"},{"الاعدادات","settings"},{"خروج","out"}};
             for(String[] m:menus){Button b=btn(m[0]);b.setOnClickListener(v->menu(m[1]));side.addView(b);}return side;}
            void screen(View content){root.removeAllViews();LinearLayout main=new LinearLayout(this);main.setOrientation(LinearLayout.HORIZONTAL);
             main.addView(content,new LinearLayout.LayoutParams(0,-1,1));main.addView(sidebar(),new LinearLayout.LayoutParams(320,-1));root.addView(main);}
@@ -120,8 +121,8 @@ jobs:
             ImageView im=new ImageView(this);im.setScaleType(ImageView.ScaleType.CENTER_CROP);f.addView(im,new FrameLayout.LayoutParams(-1,-1));loadImg(im,c[5]);
             TextView name=tv(c[1],15);name.setGravity(Gravity.BOTTOM|Gravity.LEFT);name.setBackgroundColor(Color.argb(140,0,0,0));name.setPadding(8,4,8,4);
             FrameLayout.LayoutParams lp=new FrameLayout.LayoutParams(-1,-2,Gravity.BOTTOM);f.addView(name,lp);
-            if(c[6]!=null&&!c[6].isEmpty()&&!c[6].equals("0")){TextView r=tv(c[6]+" ★",14);r.setBackgroundColor(Color.argb(170,0,0,0));r.setPadding(8,2,8,2);f.addView(r,new FrameLayout.LayoutParams(-2,-2,Gravity.TOP|Gravity.LEFT));}
-            f.setOnClickListener(v->openItem(c));f.setOnLongClickListener(v->{toggleFav(c);return true;});
+            if(c[6]!=null&&!c[6].isEmpty()&&!c[6].equals("0")){TextView r=tv(c[6],14);r.setBackgroundColor(Color.argb(170,0,0,0));r.setPadding(8,2,8,2);f.addView(r,new FrameLayout.LayoutParams(-2,-2,Gravity.TOP|Gravity.LEFT));}
+            f.setOnFocusChangeListener((x,has)->{x.setBackgroundColor(has?Color.rgb(245,179,1):Color.rgb(15,23,42));x.setPadding(has?8:0,has?8:0,has?8:0,has?8:0);x.setScaleX(has?1.08f:1f);x.setScaleY(has?1.08f:1f);});f.setOnClickListener(v->openItem(c));f.setOnLongClickListener(v->{toggleFav(c);return true;});
             f.setLayoutParams(new LinearLayout.LayoutParams(w,h));return f;}
            void loadImg(ImageView im,String url){if(url==null||url.isEmpty())return;Bitmap b=imgCache.get(url);if(b!=null){im.setImageBitmap(b);return;}
             new Thread(()->{try{HttpURLConnection h=(HttpURLConnection)new URL(url).openConnection();h.setConnectTimeout(8000);Bitmap bm=BitmapFactory.decodeStream(h.getInputStream());
@@ -148,7 +149,7 @@ jobs:
              chList.setOnItemClickListener((p,v,i,id)->openItem(shown.get(i)));chList.setOnItemLongClickListener((p,v,i,id)->{toggleFav(shown.get(i));return true;});}
             else{grid=new GridView(this);grid.setNumColumns(4);grid.setHorizontalSpacing(14);grid.setVerticalSpacing(14);grid.setSelector(new ColorDrawable(Color.rgb(245,179,1)));
              LinearLayout panel=new LinearLayout(this);panel.setOrientation(LinearLayout.VERTICAL);panel.setBackgroundColor(Color.argb(220,0,0,0));
-             Button search=btn("بحث.. 🔍");search.setBackgroundColor(Color.WHITE);search.setTextColor(Color.GRAY);search.setOnClickListener(v->search());panel.addView(search);
+             Button search=btn("بحث..");search.setBackgroundColor(Color.WHITE);search.setTextColor(Color.GRAY);search.setOnClickListener(v->search());panel.addView(search);
              panel.addView(catList,new LinearLayout.LayoutParams(-1,0,1));
              body.addView(grid,new LinearLayout.LayoutParams(0,-1,1));body.addView(panel,new LinearLayout.LayoutParams(430,-1));
              grid.setOnItemClickListener((p,v,i,id)->openItem(shown.get(i)));grid.setOnItemLongClickListener((p,v,i,id)->{toggleFav(shown.get(i));return true;});}
@@ -160,22 +161,22 @@ jobs:
             if(!cats.isEmpty()){showCat(cats.get(0)[0],cats.get(0)[1]);catList.requestFocus();catList.setSelection(2);}}
            void showCat(String id,String name){title.setText(name);shown.clear();for(String[] c:all)if(c[2].equals(id))shown.add(c);showShown();}
            void showShown(){if(mode.equals("live")&&chList!=null){List<String> n=new ArrayList<>();Set<String> f=sp.getStringSet("fav",new HashSet<>());
-             for(int i=0;i<shown.size();i++)n.add(String.format("%03d  %s%s",i+1,shown.get(i)[1],f.contains(shown.get(i)[4]+":"+shown.get(i)[0])?"  ★":""));chList.setAdapter(adapter(n,true));}
+             for(int i=0;i<shown.size();i++)n.add(String.format("%03d  %s%s",i+1,shown.get(i)[1],f.contains(shown.get(i)[4]+":"+shown.get(i)[0])?"":""));chList.setAdapter(adapter(n,true));}
             else if(grid!=null){grid.setAdapter(new BaseAdapter(){public int getCount(){return shown.size();}public Object getItem(int i){return shown.get(i);}public long getItemId(int i){return i;}
              public View getView(int i,View v,ViewGroup g){return posterCard(shown.get(i),220,300);}});}}
            void showSaved(String kind){Set<String> set=sp.getStringSet(kind,new HashSet<>());shown.clear();
             for(List<String[]> items:itemCache.values())for(String[] c:items)if(set.contains(c[4]+":"+c[0]))shown.add(c);
             if(grid==null&&chList==null){mode="vod";section("vod");}
-            title.setText(kind.equals("fav")?"المفضلة ♡":"قائمتي ☰");showShown();}
+            title.setText(kind.equals("fav")?"المفضلة":"قائمتي");showShown();}
            void settings(){String[] o={"تغيير الرمز","مسح المفضلة","مسح قائمتي","عن التطبيق"};
-            new AlertDialog.Builder(this).setTitle("⚙ الاعدادات").setItems(o,(d,w)->{if(w==0)login();if(w==1)sp.edit().remove("fav").apply();if(w==2)sp.edit().remove("mylist").apply();
+            new AlertDialog.Builder(this).setTitle("الاعدادات").setItems(o,(d,w)->{if(w==0)login();if(w==1)sp.edit().remove("fav").apply();if(w==2)sp.edit().remove("mylist").apply();
              if(w==3)Toast.makeText(this,"الفنار TV",1).show();}).show();}
            void toggleFav(String[] c){Set<String> f=new HashSet<>(sp.getStringSet("fav",new HashSet<>()));String k=c[4]+":"+c[0];
-            if(f.contains(k)){f.remove(k);Toast.makeText(this,"انحذفت من المفضلة",0).show();}else{f.add(k);Toast.makeText(this,"انضافت للمفضلة ★",0).show();}
+            if(f.contains(k)){f.remove(k);Toast.makeText(this,"انحذفت من المفضلة",0).show();}else{f.add(k);Toast.makeText(this,"انضافت للمفضلة",0).show();}
             sp.edit().putStringSet("fav",f).apply();}
            void addMyList(String[] c){Set<String> f=new HashSet<>(sp.getStringSet("mylist",new HashSet<>()));f.add(c[4]+":"+c[0]);sp.edit().putStringSet("mylist",f).apply();}
            void search(){EditText e=new EditText(this);e.setHint("بحث..");
-            new AlertDialog.Builder(this).setTitle("🔍 بحث").setView(e).setPositiveButton("بحث",(d,w)->{String q=e.getText().toString().toLowerCase();shown.clear();
+            new AlertDialog.Builder(this).setTitle("بحث").setView(e).setPositiveButton("بحث",(d,w)->{String q=e.getText().toString().toLowerCase();shown.clear();
              for(String[] c:all)if(c[1].toLowerCase().contains(q))shown.add(c);title.setText("نتائج البحث");showShown();}).setNegativeButton("الغاء",null).show();}
            void openItem(String[] c){addMyList(c);if(c[4].equals("series")){Toast.makeText(this,"جاري جلب الحلقات...",0).show();
              new Thread(()->{try{JSONObject j=new JSONObject(api("get_series_info&series_id="+c[0]));JSONObject eps=j.optJSONObject("episodes");List<String[]> list=new ArrayList<>();
