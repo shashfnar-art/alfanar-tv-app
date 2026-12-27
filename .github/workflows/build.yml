@@ -23,7 +23,9 @@ jobs:
           import os
           files={}
           files['settings.gradle']="rootProject.name='AlfanarTV'\ninclude ':app'\n"
-          files['build.gradle']="buildscript{repositories{google();mavenCentral()}dependencies{classpath 'com.android.tools.build:gradle:8.5.2'}}\nallprojects{repositories{google();mavenCentral()}}\n"
+          files['build.gradle']="""buildscript{repositories{google();mavenCentral()}dependencies{classpath 'com.android.tools.build:gradle:8.5.2'}}
+          allprojects{repositories{google();mavenCentral()}}
+          """
           files['app/build.gradle']="""apply plugin: 'com.android.application'
           android{namespace 'com.alfanar.tv';compileSdk 34
            defaultConfig{applicationId 'com.alfanar.tv';minSdk 21;targetSdk 34;versionCode 1;versionName '1.0'}
