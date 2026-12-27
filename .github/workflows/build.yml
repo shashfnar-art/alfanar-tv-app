@@ -108,16 +108,16 @@ jobs:
             JSONArray a=new JSONArray(api(ca));for(int i=0;i<a.length();i++){JSONObject o=a.getJSONObject(i);cs.add(new String[]{o.optString("category_id"),o.optString("category_name")});}
             JSONArray s=new JSONArray(api(ia));for(int i=0;i<s.length();i++){JSONObject o=s.getJSONObject(i);String id=m.equals("series")?o.optString("series_id"):o.optString("stream_id");it.add(new String[]{id,o.optString("name"),o.optString("category_id"),o.optString("container_extension","mp4"),m});}
             catCache.put(m,cs);itemCache.put(m,it);cats=cs;all=it;}
-           ArrayAdapter<String> adapter(List<String> items){return new ArrayAdapter<String>(this,android.R.layout.simple_list_item_1,items){public View getView(int p,View v,ViewGroup g){TextView t=(TextView)super.getView(p,v,g);t.setTextColor(Color.WHITE);t.setTextSize(19);t.setSingleLine(true);t.setEllipsize(TextUtils.TruncateAt.END);t.setGravity(Gravity.RIGHT|Gravity.CENTER_VERTICAL);t.setPadding(20,16,20,16);return t;}};}
+           ArrayAdapter<String> adapter(List<String> items){return new ArrayAdapter<String>(this,android.R.layout.simple_list_item_1,items){public View getView(int p,View v,ViewGroup g){TextView t=(TextView)super.getView(p,v,g);t.setTextColor(Color.WHITE);t.setTextSize(19);t.setSingleLine(true);t.setEllipsize(TextUtils.TruncateAt.END);t.setGravity(Gravity.LEFT|Gravity.CENTER_VERTICAL);t.setPadding(20,16,20,16);return t;}};}
            ListView list(){ListView l=new ListView(this);l.setSelector(new ColorDrawable(Color.rgb(245,179,1)));l.setDivider(new ColorDrawable(Color.rgb(51,65,85)));l.setDividerHeight(1);l.setBackgroundColor(Color.rgb(15,23,42));return l;}
-           void home(){root.removeAllViews();LinearLayout main=new LinearLayout(this);main.setOrientation(LinearLayout.VERTICAL);main.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
-            HorizontalScrollView hs=new HorizontalScrollView(this);LinearLayout top=new LinearLayout(this);top.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);top.setPadding(8,8,8,8);
-            String[][] menus={{"📺 بث مباشر","live"},{"🎬 افلام","vod"},{"🍿 مسلسلات","series"},{"★ المفضلة","fav"},{"☰ قائمتي","mylist"},{"🔍 بحث","search"},{"🔄 تحديث","update"},{"⚙ الاعدادات","settings"},{"خروج","out"}};
+           void home(){root.removeAllViews();LinearLayout main=new LinearLayout(this);main.setOrientation(LinearLayout.VERTICAL);main.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
+            HorizontalScrollView hs=new HorizontalScrollView(this);LinearLayout top=new LinearLayout(this);top.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);top.setPadding(8,8,8,8);
+            String[][] menus={{"خروج","out"},{"⚙ الاعدادات","settings"},{"🔄 تحديث","update"},{"🔍 بحث","search"},{"☰ قائمتي","mylist"},{"★ المفضلة","fav"},{"🍿 مسلسلات","series"},{"🎬 افلام","vod"},{"📺 بث مباشر","live"}};
             for(String[] m:menus){Button b=btn(m[0]);b.setOnClickListener(v->menu(m[1]));top.addView(b);}
             hs.addView(top);main.addView(hs);
             title=tv("الفنار TV",24);title.setGravity(Gravity.RIGHT);title.setPadding(20,6,20,6);main.addView(title);
-            LinearLayout body=new LinearLayout(this);body.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
-            catList=list();chList=list();body.addView(catList,new LinearLayout.LayoutParams(340,-1));body.addView(chList,new LinearLayout.LayoutParams(0,-1,1));
+            LinearLayout body=new LinearLayout(this);body.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
+            catList=list();chList=list();body.addView(chList,new LinearLayout.LayoutParams(0,-1,1));body.addView(catList,new LinearLayout.LayoutParams(430,-1));
             main.addView(body,new LinearLayout.LayoutParams(-1,0,1));root.addView(main);
             catList.setOnItemClickListener((p,v,i,id)->showCat(cats.get(i)[0],cats.get(i)[1]));
             chList.setOnItemClickListener((p,v,i,id)->openItem(shown.get(i)));
