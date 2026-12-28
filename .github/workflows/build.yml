@@ -134,13 +134,13 @@ jobs:
              if(bm!=null){imgCache.put(url,bm);runOnUiThread(()->im.setImageBitmap(bm));}}catch(Exception ignored){}}).start();}
            LinearLayout bigCard(String icon,String t,String sub){LinearLayout c=new LinearLayout(this);c.setOrientation(LinearLayout.VERTICAL);c.setGravity(Gravity.CENTER);c.setFocusable(true);c.setClickable(true);
             GradientDrawable g=new GradientDrawable();g.setColor(Color.argb(215,12,10,14));g.setCornerRadius(30);g.setStroke(3,Color.rgb(239,68,68));c.setBackground(g);
-            TextView ic=tv(icon,54);c.addView(ic);TextView tt=tv(t,32);tt.setTypeface(Typeface.DEFAULT_BOLD);c.addView(tt);
-            TextView ss=tv(sub,15);ss.setTextColor(Color.rgb(248,113,113));c.addView(ss);
+            TextView ic=tv(icon,30);c.addView(ic);TextView tt=tv(t,27);tt.setTypeface(Typeface.DEFAULT_BOLD);c.addView(tt);
+            TextView ss=tv(sub,13);ss.setTextColor(Color.rgb(248,113,113));c.addView(ss);
             c.setOnFocusChangeListener((v,has)->{GradientDrawable gg=new GradientDrawable();gg.setColor(has?Color.rgb(30,27,40):Color.argb(215,12,10,14));gg.setCornerRadius(30);gg.setStroke(has?6:3,has?Color.rgb(56,189,248):Color.rgb(239,68,68));v.setBackground(gg);v.setScaleX(has?1.03f:1f);v.setScaleY(has?1.03f:1f);});return c;}
            Button pill(String t,int bg){Button b=new Button(this);b.setText(t);b.setTextSize(18);b.setTextColor(Color.WHITE);b.setFocusable(true);b.setPadding(22,0,22,0);b.setMinHeight(0);b.setMinimumHeight(0);
             GradientDrawable g=new GradientDrawable();g.setColor(bg);g.setCornerRadius(40);g.setStroke(2,Color.rgb(239,68,68));b.setBackground(g);
             b.setOnFocusChangeListener((v,has)->{GradientDrawable gg=new GradientDrawable();gg.setColor(has?Color.rgb(37,99,235):bg);gg.setCornerRadius(40);gg.setStroke(has?5:2,has?Color.WHITE:Color.rgb(239,68,68));v.setBackground(gg);});return b;}
-           void home(){screenName="home";returnSaved=null;root.removeAllViews();
+           void home(){screenName="home";returnSaved=null;playing=false;if(player!=null){player.stop();player.clearMediaItems();}root.removeAllViews();
             LinearLayout page=new LinearLayout(this);page.setOrientation(LinearLayout.VERTICAL);page.setPadding(96,54,96,30);GradientDrawable bg=new GradientDrawable(GradientDrawable.Orientation.TL_BR,new int[]{Color.rgb(90,8,4),Color.rgb(194,65,12),Color.rgb(249,115,22),Color.rgb(153,27,27)});page.setBackground(bg);
             LinearLayout top=new LinearLayout(this);top.setGravity(Gravity.CENTER_VERTICAL);
             TextView logo=tv("مكتب\nالفنار",24);logo.setTextColor(Color.rgb(96,165,250));logo.setTypeface(Typeface.DEFAULT_BOLD);top.addView(logo);
@@ -186,7 +186,7 @@ jobs:
              runOnUiThread(()->{if(!shown.isEmpty()){play(shown.get(0));showOverlay();}});}catch(Exception e){runOnUiThread(()->Toast.makeText(this,"خطأ بالتحميل",1).show());}}).start();return;}
             new Thread(()->{try{if(m.equals("update")){fetchConfig(code);catCache.clear();itemCache.clear();runOnUiThread(this::home);preload();}
              else{loadMode(m);runOnUiThread(()->section(m));}}catch(Exception e){runOnUiThread(()->Toast.makeText(this,"خطأ بالتحميل",1).show());}}).start();}
-           ArrayAdapter<String> adapter(List<String> items,boolean numbered){return new ArrayAdapter<String>(this,android.R.layout.simple_list_item_1,items){public View getView(int p,View v,ViewGroup g){TextView t=(TextView)super.getView(p,v,g);t.setTextColor(Color.WHITE);t.setTextSize(16);t.setMaxLines(2);t.setEllipsize(TextUtils.TruncateAt.END);t.setGravity(Gravity.LEFT|Gravity.CENTER_VERTICAL);t.setTextDirection(View.TEXT_DIRECTION_LTR);t.setPadding(14,12,14,12);return t;}};}
+           ArrayAdapter<String> adapter(List<String> items,boolean numbered){return new ArrayAdapter<String>(this,android.R.layout.simple_list_item_1,items){public View getView(int p,View v,ViewGroup g){TextView t=(TextView)super.getView(p,v,g);t.setTextColor(Color.WHITE);t.setTextSize(20);t.setMaxLines(1);t.setEllipsize(TextUtils.TruncateAt.END);t.setGravity(Gravity.LEFT|Gravity.CENTER_VERTICAL);t.setTextDirection(View.TEXT_DIRECTION_LTR);t.setPadding(18,16,18,16);return t;}};}
            ListView list(){ListView l=new ListView(this);l.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);StateListDrawable sel=new StateListDrawable();sel.addState(new int[]{android.R.attr.state_focused},new ColorDrawable(Color.TRANSPARENT));sel.addState(new int[]{},new ColorDrawable(Color.TRANSPARENT));l.setSelector(sel);l.setDrawSelectorOnTop(false);l.setDivider(new ColorDrawable(Color.rgb(51,65,85)));l.setDividerHeight(1);l.setBackgroundColor(Color.argb(220,0,0,0));return l;}
            BaseAdapter rowAdapter(List<String[]> rows,boolean isCat,ListView lv){final int kind=lv==catList?0:lv==chList?1:lv==ovCats?2:3;BaseAdapter ad=new BaseAdapter(){public int getCount(){return rows.size();}public Object getItem(int i){return rows.get(i);}public long getItemId(int i){return i;}
             public View getView(int i,View v,ViewGroup g){LinearLayout r=new LinearLayout(MainActivity.this);r.setOrientation(LinearLayout.HORIZONTAL);r.setGravity(Gravity.CENTER_VERTICAL);r.setPadding(10,5,10,5);boolean selRow=lv!=null&&lv.hasFocus()&&lv.getSelectedItemPosition()==i;r.setBackgroundColor(selRow?Color.rgb(245,179,1):Color.TRANSPARENT);
@@ -265,7 +265,7 @@ jobs:
               runOnUiThread(()->{shown=list;screenName="episodes";title.setText(c[1]);showShown();});}catch(Exception e){runOnUiThread(()->Toast.makeText(this,"خطأ بجلب الحلقات",1).show());}}).start();return;}
             play(c);}
            void play(String[] c){playing=true;curItem=c;playIdx=shown.indexOf(c);root.removeAllViews();overlay=null;PlayerView pv=new PlayerView(this);pv.setUseController(!c[4].equals("live"));root.addView(pv);
-            player=new ExoPlayer.Builder(this).build();pv.setPlayer(player);String url;
+            if(player==null)player=new ExoPlayer.Builder(this).build();else{player.stop();player.clearMediaItems();}pv.setPlayer(player);String url;
             if(c[4].equals("live"))url=server+"/live/"+user+"/"+pass+"/"+c[0]+".m3u8";
             else if(c[4].equals("vod"))url=server+"/movie/"+user+"/"+pass+"/"+c[0]+"."+c[3];
             else url=server+"/series/"+user+"/"+pass+"/"+c[0]+"."+c[3];
@@ -283,7 +283,7 @@ jobs:
             LinearLayout ov=new LinearLayout(this);ov.setOrientation(LinearLayout.VERTICAL);ov.setBackgroundColor(Color.argb(80,0,0,0));
             Button ovSearch=pill("بحث بالقنوات",Color.rgb(20,24,40));ovSearch.setOnClickListener(v->searchChannels());ov.addView(ovSearch,new LinearLayout.LayoutParams(320,64));
             LinearLayout body=new LinearLayout(this);ovCats=list();ovCats.setBackgroundColor(Color.argb(165,0,0,0));ovCh=list();ovCh.setBackgroundColor(Color.argb(165,0,0,0));
-            body.addView(ovCats,new LinearLayout.LayoutParams(430,-1));body.addView(ovCh,new LinearLayout.LayoutParams(560,-1));body.addView(new View(this),new LinearLayout.LayoutParams(0,-1,1));
+            body.addView(ovCats,new LinearLayout.LayoutParams(520,-1));body.addView(ovCh,new LinearLayout.LayoutParams(760,-1));body.addView(new View(this),new LinearLayout.LayoutParams(0,-1,1));
             ov.addView(body,new LinearLayout.LayoutParams(-1,0,1));
             ovInfo=tv(curItem!=null?(playIdx+1)+" - "+curItem[1]:"",22);ovInfo.setGravity(Gravity.RIGHT);ovInfo.setBackgroundColor(Color.argb(160,0,0,0));ovInfo.setPadding(24,14,24,14);ov.addView(ovInfo);
             overlay=ov;root.addView(ov,new FrameLayout.LayoutParams(-1,-1));
@@ -300,9 +300,9 @@ jobs:
              for(String[] c:all)if(c[1].toLowerCase().contains(q))shown.add(c);if(ovCh!=null){ovCh.setAdapter(rowAdapter(shown,false,ovCh));ovCh.requestFocus();}}).setNegativeButton("الغاء",null).show();}
            void flip(int d){if(shown.isEmpty())return;playIdx=(playIdx+d+shown.size())%shown.size();String[] c=shown.get(playIdx);
             Toast.makeText(this,(playIdx+1)+" - "+c[1],Toast.LENGTH_SHORT).show();
-            if(player!=null)player.release();play(c);}
+            play(c);}
            public void onBackPressed(){if(overlay!=null&&overlay.getVisibility()==View.VISIBLE){overlay.setVisibility(View.GONE);return;}
-            if(playing){playing=false;savePos();if(player!=null)player.release();if(returnSaved!=null)showSaved(returnSaved);else section(curItem!=null&&curItem[4].equals("episode")?"series":mode);}
+            if(playing){playing=false;savePos();if(player!=null){player.stop();player.clearMediaItems();}if(returnSaved!=null)showSaved(returnSaved);else section(curItem!=null&&curItem[4].equals("episode")?"series":mode);}
             else if(screenName.equals("episodes")){if(returnSaved!=null)showSaved(returnSaved);else section("series");}
             else if(screenName.equals("home")||screenName.equals("login"))finish();else home();}
            protected void onDestroy(){if(player!=null)player.release();super.onDestroy();}
