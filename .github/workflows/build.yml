@@ -188,7 +188,7 @@ jobs:
              else{loadMode(m);runOnUiThread(()->section(m));}}catch(Exception e){runOnUiThread(()->Toast.makeText(this,"خطأ بالتحميل",1).show());}}).start();}
            ArrayAdapter<String> adapter(List<String> items,boolean numbered){return new ArrayAdapter<String>(this,android.R.layout.simple_list_item_1,items){public View getView(int p,View v,ViewGroup g){TextView t=(TextView)super.getView(p,v,g);t.setTextColor(Color.WHITE);t.setTextSize(16);t.setMaxLines(2);t.setEllipsize(TextUtils.TruncateAt.END);t.setGravity(Gravity.LEFT|Gravity.CENTER_VERTICAL);t.setTextDirection(View.TEXT_DIRECTION_LTR);t.setPadding(14,12,14,12);return t;}};}
            ListView list(){ListView l=new ListView(this);l.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);StateListDrawable sel=new StateListDrawable();sel.addState(new int[]{android.R.attr.state_focused},new ColorDrawable(Color.TRANSPARENT));sel.addState(new int[]{},new ColorDrawable(Color.TRANSPARENT));l.setSelector(sel);l.setDrawSelectorOnTop(false);l.setDivider(new ColorDrawable(Color.rgb(51,65,85)));l.setDividerHeight(1);l.setBackgroundColor(Color.argb(220,0,0,0));return l;}
-           BaseAdapter rowAdapter(List<String[]> rows,boolean isCat,ListView lv){return new BaseAdapter(){public int getCount(){return rows.size();}public Object getItem(int i){return rows.get(i);}public long getItemId(int i){return i;}
+           BaseAdapter rowAdapter(List<String[]> rows,boolean isCat,ListView lv){final int kind=lv==catList?0:lv==chList?1:lv==ovCats?2:3;BaseAdapter ad=new BaseAdapter(){public int getCount(){return rows.size();}public Object getItem(int i){return rows.get(i);}public long getItemId(int i){return i;}
             public View getView(int i,View v,ViewGroup g){LinearLayout r=new LinearLayout(MainActivity.this);r.setOrientation(LinearLayout.HORIZONTAL);r.setGravity(Gravity.CENTER_VERTICAL);r.setPadding(10,5,10,5);boolean selRow=lv!=null&&lv.hasFocus()&&lv.getSelectedItemPosition()==i;r.setBackgroundColor(selRow?Color.rgb(245,179,1):Color.TRANSPARENT);
              ImageView im=new ImageView(MainActivity.this);im.setScaleType(ImageView.ScaleType.FIT_CENTER);im.setBackgroundColor(Color.rgb(15,23,42));
              String icon=isCat?catIcon(rows.get(i)[0]):rows.get(i)[5];loadImg(im,icon);r.addView(im,new LinearLayout.LayoutParams(70,48));
@@ -297,7 +297,7 @@ jobs:
               ovCh.requestFocus();if(playIdx>=0)ovCh.setSelection(playIdx);});}catch(Exception ignored){}}).start();}
            void searchChannels(){EditText e=new EditText(this);e.setHint("بحث..");
             new AlertDialog.Builder(this).setTitle("بحث بالقنوات").setView(e).setPositiveButton("بحث",(d,w)->{String q=e.getText().toString().toLowerCase();shown.clear();
-             for(String[] c:all)if(c[1].toLowerCase().contains(q))shown.add(c);if(ovCh!=null){ovCh.setAdapter(rowAdapter(shown,false,3));ovCh.requestFocus();}}).setNegativeButton("الغاء",null).show();}
+             for(String[] c:all)if(c[1].toLowerCase().contains(q))shown.add(c);if(ovCh!=null){ovCh.setAdapter(rowAdapter(shown,false,ovCh));ovCh.requestFocus();}}).setNegativeButton("الغاء",null).show();}
            void flip(int d){if(shown.isEmpty())return;playIdx=(playIdx+d+shown.size())%shown.size();String[] c=shown.get(playIdx);
             Toast.makeText(this,(playIdx+1)+" - "+c[1],Toast.LENGTH_SHORT).show();
             if(player!=null)player.release();play(c);}
