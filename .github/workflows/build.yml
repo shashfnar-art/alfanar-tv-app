@@ -132,26 +132,26 @@ jobs:
            void loadImg(ImageView im,String url){if(url==null||url.isEmpty())return;Bitmap b=imgCache.get(url);if(b!=null){im.setImageBitmap(b);return;}
             new Thread(()->{try{HttpURLConnection h=(HttpURLConnection)new URL(url).openConnection();h.setConnectTimeout(8000);Bitmap bm=BitmapFactory.decodeStream(h.getInputStream());
              if(bm!=null){imgCache.put(url,bm);runOnUiThread(()->im.setImageBitmap(bm));}}catch(Exception ignored){}}).start();}
-           Button card(String t,int size){Button b=new Button(this);b.setText(t);b.setTextSize(size);b.setTextColor(Color.WHITE);b.setFocusable(true);b.setTypeface(Typeface.DEFAULT_BOLD);
+           Button card(String t,int size){Button b=new Button(this);b.setText(t);b.setTextSize(size);b.setTextColor(Color.WHITE);b.setFocusable(true);b.setTypeface(Typeface.DEFAULT_BOLD);b.setPadding(10,0,10,0);b.setSingleLine(false);b.setMinHeight(0);b.setMinimumHeight(0);
             GradientDrawable g=new GradientDrawable(GradientDrawable.Orientation.TL_BR,new int[]{Color.rgb(60,5,10),Color.rgb(10,10,14)});g.setCornerRadius(22);g.setStroke(3,Color.rgb(220,38,38));b.setBackground(g);
             b.setOnFocusChangeListener((v,has)->{GradientDrawable gg=new GradientDrawable(GradientDrawable.Orientation.TL_BR,has?new int[]{Color.rgb(37,99,235),Color.rgb(124,58,237)}:new int[]{Color.rgb(60,5,10),Color.rgb(10,10,14)});gg.setCornerRadius(22);gg.setStroke(has?5:3,has?Color.WHITE:Color.rgb(220,38,38));v.setBackground(gg);v.setScaleX(has?1.04f:1f);v.setScaleY(has?1.04f:1f);});return b;}
            void home(){screenName="home";returnSaved=null;root.removeAllViews();LinearLayout page=new LinearLayout(this);page.setOrientation(LinearLayout.VERTICAL);page.setPadding(56,26,56,26);page.setBackgroundColor(Color.rgb(5,5,8));
-            LinearLayout top=new LinearLayout(this);java.text.SimpleDateFormat df=new java.text.SimpleDateFormat("EEEE d MMMM  hh:mm a",new java.util.Locale("ar"));
-            TextView clock=tv(df.format(new java.util.Date()),19);clock.setGravity(Gravity.LEFT);top.addView(clock,new LinearLayout.LayoutParams(0,-2,1));
+            LinearLayout top=new LinearLayout(this);java.text.SimpleDateFormat df=new java.text.SimpleDateFormat("dd/MM/yyyy  hh:mm a");
+            TextView clock=tv(df.format(new java.util.Date()),20);clock.setGravity(Gravity.LEFT);clock.setTextDirection(View.TEXT_DIRECTION_LTR);top.addView(clock,new LinearLayout.LayoutParams(0,-2,1));
             TextView days=tv(expDays,19);days.setTextColor(Color.rgb(248,113,113));top.addView(days);
-            Button search=card("بحث",18);search.setOnClickListener(v->{mode="vod";menu("vod");new Handler().postDelayed(this::search,1200);});top.addView(search,new LinearLayout.LayoutParams(170,64));
-            Button news=card("ما الجديد",18);news.setOnClickListener(v->latest());LinearLayout.LayoutParams nlp=new LinearLayout.LayoutParams(190,64);nlp.setMargins(14,0,0,0);top.addView(news,nlp);
+            Button search=card("بحث",20);search.setOnClickListener(v->{mode="vod";menu("vod");new Handler().postDelayed(this::search,1200);});top.addView(search,new LinearLayout.LayoutParams(190,76));
+            Button news=card("ما الجديد",20);news.setOnClickListener(v->latest());LinearLayout.LayoutParams nlp=new LinearLayout.LayoutParams(220,76);nlp.setMargins(14,0,0,0);top.addView(news,nlp);
             page.addView(top);
             TextView logo=tv("مكتب الفنار",34);logo.setTextColor(Color.rgb(220,38,38));logo.setTypeface(Typeface.SERIF,Typeface.BOLD);logo.setGravity(Gravity.RIGHT);logo.setPadding(0,14,0,14);page.addView(logo);
             LinearLayout mid=new LinearLayout(this);mid.setOrientation(LinearLayout.HORIZONTAL);
-            Button live=card("قنوات التلفزيون",34);live.setOnClickListener(v->menu("live"));mid.addView(live,new LinearLayout.LayoutParams(0,400,1));
+            Button live=card("قنوات التلفزيون",34);live.setOnClickListener(v->menu("live"));mid.addView(live,new LinearLayout.LayoutParams(0,330,1));
             LinearLayout col=new LinearLayout(this);col.setOrientation(LinearLayout.VERTICAL);
             Button vod=card("الأفلام",30);vod.setOnClickListener(v->menu("vod"));col.addView(vod,new LinearLayout.LayoutParams(-1,0,1));
             Button ser=card("المسلسلات",30);ser.setOnClickListener(v->menu("series"));LinearLayout.LayoutParams slp=new LinearLayout.LayoutParams(-1,0,1);slp.setMargins(0,18,0,0);col.addView(ser,slp);
-            LinearLayout.LayoutParams clp=new LinearLayout.LayoutParams(0,400,2);clp.setMargins(20,0,0,0);mid.addView(col,clp);page.addView(mid);
+            LinearLayout.LayoutParams clp=new LinearLayout.LayoutParams(0,330,2);clp.setMargins(20,0,0,0);mid.addView(col,clp);page.addView(mid);
             LinearLayout row=new LinearLayout(this);row.setPadding(0,20,0,0);
             String[][] small={{"المفضلة","fav"},{"قائمتي","mylist"},{"تحديث","update"},{"الاعدادات","settings"},{"خروج","out"}};
-            for(String[] c:small){Button b=card(c[0],20);b.setOnClickListener(v->menu(c[1]));LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(0,86,1);lp.setMargins(8,0,8,0);row.addView(b,lp);}
+            for(String[] c:small){Button b=card(c[0],19);b.setOnClickListener(v->menu(c[1]));LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(0,104,1);lp.setMargins(8,0,8,0);row.addView(b,lp);}
             page.addView(row);root.addView(page);live.requestFocus();}
            void latest(){Toast.makeText(this,"جاري التحميل...",0).show();new Thread(()->{try{loadMode("vod");List<String[]> v=new ArrayList<>(all);loadMode("series");List<String[]> out=new ArrayList<>();
              for(int i=all.size()-1;i>=0&&out.size()<15;i--)out.add(all.get(i));for(int i=v.size()-1;i>=0&&out.size()<30;i--)out.add(v.get(i));
@@ -166,6 +166,10 @@ jobs:
            void menu(String m){if(m.equals("out")){sp.edit().remove("code").apply();login();return;}
             if(m.equals("settings")){settings();return;}
             if(m.equals("fav")||m.equals("mylist")){showSaved(m);return;}
+            if(m.equals("live")){Toast.makeText(this,"جاري التحميل...",0).show();new Thread(()->{try{loadMode("live");shown.clear();
+             String firstCat=dispCats.isEmpty()&&!cats.isEmpty()?cats.get(0)[0]:"";for(String[] c:all)if(c[2].equals(firstCat))shown.add(c);
+             if(shown.isEmpty())shown.addAll(all);
+             runOnUiThread(()->{if(!shown.isEmpty()){play(shown.get(0));showOverlay();}});}catch(Exception e){runOnUiThread(()->Toast.makeText(this,"خطأ بالتحميل",1).show());}}).start();return;}
             new Thread(()->{try{if(m.equals("update")){fetchConfig(code);catCache.clear();itemCache.clear();runOnUiThread(this::home);preload();}
              else{loadMode(m);runOnUiThread(()->section(m));}}catch(Exception e){runOnUiThread(()->Toast.makeText(this,"خطأ بالتحميل",1).show());}}).start();}
            ArrayAdapter<String> adapter(List<String> items,boolean numbered){return new ArrayAdapter<String>(this,android.R.layout.simple_list_item_1,items){public View getView(int p,View v,ViewGroup g){TextView t=(TextView)super.getView(p,v,g);t.setTextColor(Color.WHITE);t.setTextSize(16);t.setMaxLines(2);t.setEllipsize(TextUtils.TruncateAt.END);t.setGravity(Gravity.LEFT|Gravity.CENTER_VERTICAL);t.setTextDirection(View.TEXT_DIRECTION_LTR);t.setPadding(14,12,14,12);return t;}};}
@@ -188,7 +192,7 @@ jobs:
            void section(String m){screenName="section";mode=m;LinearLayout content=new LinearLayout(this);content.setOrientation(LinearLayout.VERTICAL);content.setPadding(36,20,36,20);content.setBackgroundColor(Color.rgb(5,5,8));
             title=tv(m.equals("live")?"قنوات التلفزيون":m.equals("vod")?"الأفلام":"المسلسلات",28);title.setGravity(Gravity.RIGHT);content.addView(title);
             LinearLayout body=new LinearLayout(this);catList=list();
-            if(m.equals("live")){chList=list();body.addView(catList,new LinearLayout.LayoutParams(520,-1));body.addView(chList,new LinearLayout.LayoutParams(0,-1,1));
+            if(m.equals("live")){chList=list();body.addView(catList,new LinearLayout.LayoutParams(560,-1));body.addView(chList,new LinearLayout.LayoutParams(0,-1,1));
              chList.setOnItemClickListener((p,v,i,id)->openItem(shown.get(i)));chList.setOnItemLongClickListener((p,v,i,id)->{toggleFav(shown.get(i));return true;});}
             else{grid=new GridView(this);grid.setNumColumns(5);grid.setHorizontalSpacing(14);grid.setVerticalSpacing(14);StateListDrawable gsel=new StateListDrawable();gsel.addState(new int[]{android.R.attr.state_focused},new ColorDrawable(Color.TRANSPARENT));gsel.addState(new int[]{},new ColorDrawable(Color.TRANSPARENT));grid.setSelector(gsel);
              LinearLayout panel=new LinearLayout(this);panel.setOrientation(LinearLayout.VERTICAL);panel.setBackgroundColor(Color.argb(220,0,0,0));
@@ -259,8 +263,8 @@ jobs:
             if(k==KeyEvent.KEYCODE_DPAD_UP||k==KeyEvent.KEYCODE_CHANNEL_UP){flip(-1);return true;}}
             return super.dispatchKeyEvent(e);}
            void showOverlay(){if(overlay!=null){overlay.setVisibility(View.VISIBLE);if(ovCh!=null)ovCh.requestFocus();return;}
-            LinearLayout ov=new LinearLayout(this);ov.setOrientation(LinearLayout.VERTICAL);ov.setBackgroundColor(Color.argb(110,0,0,0));
-            LinearLayout body=new LinearLayout(this);ovCats=list();ovCats.setBackgroundColor(Color.argb(90,0,0,0));ovCh=list();ovCh.setBackgroundColor(Color.argb(90,0,0,0));
+            LinearLayout ov=new LinearLayout(this);ov.setOrientation(LinearLayout.VERTICAL);ov.setBackgroundColor(Color.argb(45,0,0,0));
+            LinearLayout body=new LinearLayout(this);ovCats=list();ovCats.setBackgroundColor(Color.argb(70,0,0,0));ovCh=list();ovCh.setBackgroundColor(Color.argb(70,0,0,0));
             body.addView(ovCats,new LinearLayout.LayoutParams(430,-1));body.addView(ovCh,new LinearLayout.LayoutParams(560,-1));body.addView(new View(this),new LinearLayout.LayoutParams(0,-1,1));
             ov.addView(body,new LinearLayout.LayoutParams(-1,0,1));
             ovInfo=tv(curItem!=null?(playIdx+1)+" - "+curItem[1]:"",22);ovInfo.setGravity(Gravity.RIGHT);ovInfo.setBackgroundColor(Color.argb(160,0,0,0));ovInfo.setPadding(24,14,24,14);ov.addView(ovInfo);
