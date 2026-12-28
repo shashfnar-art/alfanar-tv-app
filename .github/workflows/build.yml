@@ -111,7 +111,7 @@ jobs:
             JSONArray s=new JSONArray(api(ia));for(int i=0;i<s.length();i++){JSONObject o=s.getJSONObject(i);String id=m.equals("series")?o.optString("series_id"):o.optString("stream_id");
              String icon=o.optString("stream_icon");if(icon.isEmpty())icon=o.optString("cover");
              it.add(new String[]{id,o.optString("name"),o.optString("category_id"),o.optString("container_extension","mp4"),m,icon,o.optString("rating")});}
-            String ord=sp.getString("order_"+m,"");if(!ord.isEmpty()){List<String> ids=Arrays.asList(ord.split(","));Collections.sort(cs,(a,b)->{int x=ids.indexOf(a[0]),y=ids.indexOf(b[0]);return (x<0?9999:x)-(y<0?9999:y);});}catCache.put(m,cs);itemCache.put(m,it);cats=cs;all=it;}
+            String ord=sp.getString("order_"+m,"");if(!ord.isEmpty()){List<String> ids=Arrays.asList(ord.split(","));Collections.sort(cs,(p,q)->{int x=ids.indexOf(p[0]),y=ids.indexOf(q[0]);return (x<0?9999:x)-(y<0?9999:y);});}catCache.put(m,cs);itemCache.put(m,it);cats=cs;all=it;}
            LinearLayout sidebar(){LinearLayout side=new LinearLayout(this);side.setOrientation(LinearLayout.VERTICAL);side.setBackgroundColor(Color.rgb(25,5,35));side.setPadding(16,24,16,16);
             TextView logo=tv("الفنار TV",36);logo.setTypeface(Typeface.SERIF,Typeface.BOLD);logo.setTextColor(Color.rgb(245,179,1));side.addView(logo);
             String[][] menus={{"قنوات التلفزيون","live"},{"الأفلام","vod"},{"المسلسلات","series"},{"المفضلة","fav"},{"قائمتي","mylist"},{"تحديث","update"},{"الاعدادات","settings"},{"خروج","out"}};
