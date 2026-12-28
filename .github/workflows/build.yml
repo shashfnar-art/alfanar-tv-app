@@ -258,12 +258,12 @@ jobs:
                for(int i=0;i<a.length();i++){JSONObject o=a.getJSONObject(i);list.add(new String[]{o.optString("id"),"موسم "+season+" - "+o.optString("title"),"",o.optString("container_extension","mp4"),"episode",c[5],""});}}}
               runOnUiThread(()->{shown=list;screenName="episodes";title.setText(c[1]);showShown();});}catch(Exception e){runOnUiThread(()->Toast.makeText(this,"خطأ بجلب الحلقات",1).show());}}).start();return;}
             play(c);}
-           void play(String[] c){playing=true;curItem=c;playIdx=shown.indexOf(c);root.removeAllViews();overlay=null;PlayerView pv=new PlayerView(this);pv.setUseController(!c[4].equals("live"));root.addView(pv);
+           void play(String[] c){playing=true;curItem=c;playIdx=shown.indexOf(c);View keepOv=c[4].equals("live")?overlay:null;root.removeAllViews();overlay=keepOv;PlayerView pv=new PlayerView(this);pv.setUseController(!c[4].equals("live"));root.addView(pv);if(keepOv!=null)root.addView(keepOv,new FrameLayout.LayoutParams(-1,-1));
             if(player==null)player=new ExoPlayer.Builder(this).build();else{player.stop();player.clearMediaItems();}pv.setPlayer(player);String url;
             if(c[4].equals("live"))url=server+"/live/"+user+"/"+pass+"/"+c[0]+".m3u8";
             else if(c[4].equals("vod"))url=server+"/movie/"+user+"/"+pass+"/"+c[0]+"."+c[3];
             else url=server+"/series/"+user+"/"+pass+"/"+c[0]+"."+c[3];
-            player.setMediaItem(MediaItem.fromUri(url));player.prepare();long rp=sp.getLong("pos_"+c[4]+"_"+c[0],0);if(rp>10000&&!c[4].equals("live"))player.seekTo(rp);player.play();pv.requestFocus();}
+            player.setMediaItem(MediaItem.fromUri(url));player.prepare();long rp=sp.getLong("pos_"+c[4]+"_"+c[0],0);if(rp>10000&&!c[4].equals("live"))player.seekTo(rp);player.play();if(overlay==null)pv.requestFocus();else if(ovCh!=null){int pi=playIdx;ovCh.post(()->{ovCh.requestFocus();if(pi>=0){ovCh.setSelection(pi);setSel(3,pi);}});if(ovInfo!=null)ovInfo.setText((playIdx+1)+" - "+c[1]);}}
            protected void onPause(){super.onPause();savePos();if(player!=null)player.pause();} void savePos(){if(player!=null&&curItem!=null&&!curItem[4].equals("live")){long p=player.getCurrentPosition(),d=player.getDuration();if(p>10000&&(d<=0||d-p>15000))sp.edit().putLong("pos_"+curItem[4]+"_"+curItem[0],p).apply();else if(d>0&&d-p<=15000)sp.edit().remove("pos_"+curItem[4]+"_"+curItem[0]).apply();}}
            protected void onStop(){super.onStop();if(player!=null){player.stop();}}
            public boolean dispatchKeyEvent(KeyEvent e){if(moveKind>=0&&e.getAction()==KeyEvent.ACTION_DOWN){int k=e.getKeyCode();
@@ -279,7 +279,7 @@ jobs:
             if(k==KeyEvent.KEYCODE_DPAD_DOWN||k==KeyEvent.KEYCODE_CHANNEL_DOWN){flip(1);return true;}
             if(k==KeyEvent.KEYCODE_DPAD_UP||k==KeyEvent.KEYCODE_CHANNEL_UP){flip(-1);return true;}}
             return super.dispatchKeyEvent(e);}
-           void showOverlay(){if(overlay!=null){overlay.setVisibility(View.VISIBLE);if(ovCh!=null)ovCh.requestFocus();return;}
+           void showOverlay(){if(overlay!=null){overlay.setVisibility(View.VISIBLE);if(ovCh!=null){int pi=playIdx;ovCh.post(()->{ovCh.requestFocus();if(pi>=0){ovCh.setSelection(pi);setSel(3,pi);}});}return;}
             LinearLayout ov=new LinearLayout(this);ov.setOrientation(LinearLayout.VERTICAL);ov.setBackgroundColor(Color.TRANSPARENT);
             Button ovSearch=pill("بحث بالقنوات",Color.rgb(20,24,40));ovSearch.setOnClickListener(v->searchChannels());ov.addView(ovSearch,new LinearLayout.LayoutParams(320,64));
             LinearLayout body=new LinearLayout(this);ovCats=list();ovCats.setBackgroundColor(Color.argb(45,0,0,0));ovCh=list();ovCh.setBackgroundColor(Color.argb(45,0,0,0));
