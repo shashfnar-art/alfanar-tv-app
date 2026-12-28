@@ -134,7 +134,7 @@ jobs:
              if(bm!=null){imgCache.put(url,bm);runOnUiThread(()->im.setImageBitmap(bm));}}catch(Exception ignored){}}).start();}
            LinearLayout bigCard(String icon,String t,String sub){LinearLayout c=new LinearLayout(this);c.setOrientation(LinearLayout.VERTICAL);c.setGravity(Gravity.CENTER);c.setFocusable(true);c.setClickable(true);
             GradientDrawable g=new GradientDrawable();g.setColor(Color.argb(215,12,10,14));g.setCornerRadius(30);g.setStroke(3,Color.rgb(239,68,68));c.setBackground(g);
-            TextView ic=tv(icon,24);c.addView(ic);TextView tt=tv(t,27);tt.setTypeface(Typeface.DEFAULT_BOLD);c.addView(tt);
+            TextView ic=tv(icon,46);c.addView(ic);TextView tt=tv(t,21);tt.setTypeface(Typeface.DEFAULT_BOLD);c.addView(tt);
             TextView ss=tv(sub,13);ss.setTextColor(Color.rgb(248,113,113));c.addView(ss);
             c.setOnFocusChangeListener((v,has)->{GradientDrawable gg=new GradientDrawable();gg.setColor(has?Color.rgb(30,27,40):Color.argb(215,12,10,14));gg.setCornerRadius(30);gg.setStroke(has?6:3,has?Color.rgb(56,189,248):Color.rgb(239,68,68));v.setBackground(gg);v.setScaleX(has?1.03f:1f);v.setScaleY(has?1.03f:1f);});return c;}
            Button pill(String t,int bg){Button b=new Button(this);b.setText(t);b.setTextSize(18);b.setTextColor(Color.WHITE);b.setFocusable(true);b.setPadding(22,0,22,0);b.setMinHeight(0);b.setMinimumHeight(0);
@@ -152,20 +152,12 @@ jobs:
             TextView clock=tv(new java.text.SimpleDateFormat("hh:mm a").format(new java.util.Date()),34);clock.setTypeface(Typeface.DEFAULT_BOLD);clock.setTextDirection(View.TEXT_DIRECTION_LTR);clockCol.addView(clock);
             TextView date=tv(new java.text.SimpleDateFormat("dd / MM / yyyy").format(new java.util.Date()),17);date.setTextColor(Color.LTGRAY);date.setTextDirection(View.TEXT_DIRECTION_LTR);clockCol.addView(date);
             top.addView(clockCol);page.addView(top);
-            LinearLayout mid=new LinearLayout(this);mid.setPadding(0,26,0,0);
-            LinearLayout live=bigCard("📺","قنوات التلفزيون","");live.setOnClickListener(v->menu("live"));
-            mid.addView(live,new LinearLayout.LayoutParams(0,400,1));
-            LinearLayout right=new LinearLayout(this);right.setOrientation(LinearLayout.VERTICAL);
-            LinearLayout vod=bigCard("🎬","أفلام","");vod.setOnClickListener(v->menu("vod"));right.addView(vod,new LinearLayout.LayoutParams(-1,190));
-            LinearLayout ser=bigCard("🎞","مسلسلات","");ser.setOnClickListener(v->menu("series"));
-            LinearLayout.LayoutParams slp=new LinearLayout.LayoutParams(-1,190);slp.setMargins(0,20,0,0);right.addView(ser,slp);
-            LinearLayout.LayoutParams rlp=new LinearLayout.LayoutParams(0,400,1.6f);rlp.setMargins(22,0,0,0);mid.addView(right,rlp);page.addView(mid);
-            LinearLayout botRow=new LinearLayout(this);botRow.setPadding(0,22,0,0);
-            String[][] small={{"♥","المفضلة","","fav"},{"◉","المشاهدات","","mylist"},{"↻","تحديث","","update"},{"⚙","الاعدادات","","settings"}};
-            boolean firstS=true;
-            for(String[] c:small){LinearLayout card=bigCard(c[0],c[1],c[2]);String act=c[3];card.setOnClickListener(v->menu(act));
-             LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(0,170,1);if(!firstS)lp.setMargins(18,0,0,0);botRow.addView(card,lp);firstS=false;}
-            page.addView(botRow);
+            LinearLayout mid=new LinearLayout(this);mid.setPadding(0,130,0,0);
+            String[][] cards={{"📺","قنوات التلفزيون","live"},{"🎬","أفلام","vod"},{"🎞","مسلسلات","series"},{"❤️","المفضلة","fav"},{"👁","المشاهدات","mylist"},{"🔄","تحديث","update"},{"⚙️","الاعدادات","settings"}};
+            LinearLayout live=null;boolean firstS=true;
+            for(String[] c:cards){LinearLayout card=bigCard(c[0],c[1],"");String act=c[2];card.setOnClickListener(v->menu(act));if(live==null)live=card;
+             LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(0,280,1);if(!firstS)lp.setMargins(14,0,0,0);mid.addView(card,lp);firstS=false;}
+            page.addView(mid);
             root.addView(page);live.requestFocus();}
            void latest(){Toast.makeText(this,"جاري التحميل...",0).show();new Thread(()->{try{loadMode("vod");List<String[]> v=new ArrayList<>(all);loadMode("series");List<String[]> out=new ArrayList<>();
              for(int i=all.size()-1;i>=0&&out.size()<15;i--)out.add(all.get(i));for(int i=v.size()-1;i>=0&&out.size()<30;i--)out.add(v.get(i));
