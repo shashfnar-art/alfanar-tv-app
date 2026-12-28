@@ -91,7 +91,7 @@ jobs:
            SharedPreferences sp;String server="",user="",pass="",mode="live",code="";
            List<String[]> cats=new ArrayList<>(),all=new ArrayList<>(),shown=new ArrayList<>();
            Map<String,List<String[]>> catCache=new HashMap<>(),itemCache=new HashMap<>();Map<String,Bitmap> imgCache=new HashMap<>();
-           ListView catList;int[] selPos={-1,-1,-1,-1};BaseAdapter[] rowAds=new BaseAdapter[4];List<String[]> dispCats=new ArrayList<>();GridView grid;ListView chList;TextView title;FrameLayout root;ExoPlayer player;boolean playing=false;String screenName="login";String returnSaved=null;View overlay=null;ListView ovCats,ovCh;TextView ovInfo;String expDays="";int playIdx=-1;int ovCatIdx=0;int moveKind=-1;int moveIdx=-1;String[] curItem=null;
+           ListView catList;int[] selPos={-1,-1,-1,-1};ListView[] rowLvs=new ListView[4];BaseAdapter[] rowAds=new BaseAdapter[4];List<String[]> dispCats=new ArrayList<>();GridView grid;ListView chList;TextView title;FrameLayout root;ExoPlayer player;boolean playing=false;String screenName="login";String returnSaved=null;View overlay=null;ListView ovCats,ovCh;TextView ovInfo;String expDays="";int playIdx=-1;int ovCatIdx=0;int moveKind=-1;int moveIdx=-1;String[] curItem=null;
            protected void onCreate(Bundle b){super.onCreate(b);sp=getSharedPreferences("a",0);root=new FrameLayout(this);root.setBackgroundColor(Color.rgb(2,6,60));setContentView(root);splash();}
            TextView tv(String s,int z){TextView t=new TextView(this);t.setText(s);t.setTextColor(Color.WHITE);t.setTextSize(z);t.setGravity(Gravity.CENTER);return t;}
            Button btn(String s){Button b=new Button(this);b.setText(s);b.setTextSize(20);b.setFocusable(true);b.setTextColor(Color.WHITE);b.setBackgroundColor(Color.TRANSPARENT);b.setGravity(Gravity.RIGHT|Gravity.CENTER_VERTICAL);b.setPadding(20,14,20,14);focusFx(b);return b;}
@@ -164,8 +164,8 @@ jobs:
             LinearLayout mid=new LinearLayout(this);mid.setPadding(6,36,6,6);
             String[][] cards={{"قنوات التلفزيون","live"},{"أفلام","vod"},{"مسلسلات","series"},{"المفضلة","fav"},{"المشاهدات","mylist"},{"تحديث","update"},{"الاعدادات","settings"}};
             LinearLayout live=null;boolean firstS=true;int ci=0;
-            for(String[] c:cards){ImageView card=new ImageView(this);byte[] bb=Base64.decode(CARDIMG[ci++],0);card.setImageBitmap(BitmapFactory.decodeByteArray(bb,0,bb.length));card.setScaleType(ImageView.ScaleType.FIT_XY);card.setFocusable(true);card.setClickable(true);String act=c[1];card.setOnClickListener(v->menu(act));
-             card.setOnFocusChangeListener((v,has)->{GradientDrawable gd=new GradientDrawable();gd.setColor(Color.TRANSPARENT);gd.setStroke(has?12:0,Color.WHITE);gd.setCornerRadius(24);v.setBackground(gd);v.setPadding(0,0,0,0);v.setScaleX(has?1.08f:1f);v.setScaleY(has?1.08f:1f);v.setElevation(0f);if(has)v.bringToFront();});
+            for(String[] c:cards){ImageView card=new ImageView(this);byte[] bb=Base64.decode(CARDIMG[ci++],0);Bitmap cbm=BitmapFactory.decodeByteArray(bb,0,bb.length);card.setImageBitmap(Bitmap.createBitmap(cbm,0,(int)(cbm.getHeight()*0.13),cbm.getWidth(),(int)(cbm.getHeight()*0.84)));card.setScaleType(ImageView.ScaleType.FIT_XY);card.setFocusable(true);card.setClickable(true);String act=c[1];card.setOnClickListener(v->menu(act));
+             card.setOnFocusChangeListener((v,has)->{GradientDrawable gd=new GradientDrawable();gd.setColor(Color.TRANSPARENT);gd.setStroke(has?14:0,Color.WHITE);gd.setCornerRadius(24);v.setForeground(gd);v.setPadding(0,0,0,0);v.setScaleX(has?1.08f:1f);v.setScaleY(has?1.08f:1f);v.setElevation(0f);if(has)v.bringToFront();});
              LinearLayout wrap=new LinearLayout(this);wrap.addView(card,new LinearLayout.LayoutParams(-1,-1));if(live==null)live=wrap;
              LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(0,305,1);if(!firstS)lp.setMargins(14,0,0,0);mid.addView(wrap,lp);firstS=false;}
             page.addView(mid);
@@ -198,8 +198,8 @@ jobs:
              TextView t=tv((i+1)+" - "+(isCat?arCat(rows.get(i)[1]):rows.get(i)[1])+(!isCat&&isSaved("fav",rows.get(i))?"  (مفضلة)":""),16);if(selRow)t.setTextColor(Color.WHITE);t.setGravity(Gravity.LEFT|Gravity.CENTER_VERTICAL);t.setSingleLine(true);t.setEllipsize(TextUtils.TruncateAt.END);t.setPadding(14,0,0,0);
              r.addView(t,new LinearLayout.LayoutParams(0,-2,1));
              if(i==selPos[kind]){GradientDrawable gd=new GradientDrawable();gd.setColor(Color.rgb(109,40,217));gd.setStroke(3,Color.WHITE);gd.setCornerRadius(14);r.setBackground(gd);t.setTextColor(Color.WHITE);}
-             return r;}};rowAds[kind]=ad;return ad;}
-           void setSel(int kind,int i){selPos[kind]=i;if(rowAds[kind]!=null)rowAds[kind].notifyDataSetChanged();}
+             return r;}};rowAds[kind]=ad;rowLvs[kind]=lv;return ad;}
+           void setSel(int kind,int i){selPos[kind]=i;ListView lv=rowLvs[kind];if(lv==null){if(rowAds[kind]!=null)rowAds[kind].notifyDataSetChanged();return;}for(int k=0;k<lv.getChildCount();k++){int pos=lv.getFirstVisiblePosition()+k;View ch=lv.getChildAt(k);if(pos==i){GradientDrawable gd=new GradientDrawable();gd.setColor(Color.rgb(109,40,217));gd.setStroke(3,Color.WHITE);gd.setCornerRadius(14);ch.setBackground(gd);}else ch.setBackgroundColor(Color.TRANSPARENT);}}
            String arCat(String n){String x=n.toUpperCase();x=x.replace("ENGLISH MOVIES","أفلام انكليزية").replace("NETFLIX MOVIES","أفلام نتفليكس").replace("MOVIES","أفلام").replace("SERIES","مسلسلات").replace("SPORTS","رياضة").replace("KIDS","أطفال").replace("NEWS","أخبار").replace("MUSIC","موسيقى").replace("ARABIC","عربي").replace("TURKISH","تركي").replace("INDIAN","هندي").replace("ACTION","أكشن").replace("COMEDY","كوميدي").replace("DRAMA","دراما").replace("HORROR","رعب").replace("DOCUMENTARY","وثائقي");return x;}
           String catIcon(String id){for(String[] c:all)if(c[2].equals(id)&&c[5]!=null&&!c[5].isEmpty())return c[5];return "";}
            void catMenu(int i){String[] cat=dispCats.get(i);String[] o={"نقل بالريمونت","حذف الباقة","اظهار الباقات المحذوفة"};
