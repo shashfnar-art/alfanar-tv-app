@@ -267,9 +267,9 @@ jobs:
             overlay=ov;root.addView(ov,new FrameLayout.LayoutParams(-1,-1));
             new Thread(()->{try{List<String[]> keepShown=new ArrayList<>(shown);loadMode("live");shown=keepShown;
              Set<String> hidden=sp.getStringSet("hidden_live",new HashSet<>());dispCats=new ArrayList<>();for(String[] c:cats)if(!hidden.contains(c[0]))dispCats.add(c);
-             runOnUiThread(()->{ovCats.setAdapter(rowAdapter(dispCats,true));ovCh.setAdapter(rowAdapter(shown,false));
-              ovCats.setOnItemClickListener((p,v,i,id)->{shown.clear();for(String[] c:all)if(c[2].equals(dispCats.get(i)[0]))shown.add(c);ovCh.setAdapter(rowAdapter(shown,false));ovCh.requestFocus();});
-              ovCats.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener(){public void onItemSelected(AdapterView<?>p,View v,int i,long id){if(i<dispCats.size()){shown.clear();for(String[] c:all)if(c[2].equals(dispCats.get(i)[0]))shown.add(c);ovCh.setAdapter(rowAdapter(shown,false));}}public void onNothingSelected(AdapterView<?>p){}});
+             runOnUiThread(()->{ovCats.setAdapter(rowAdapter(dispCats,true,ovCats));ovCh.setAdapter(rowAdapter(shown,false,ovCh));
+              ovCats.setOnItemClickListener((p,v,i,id)->{shown.clear();for(String[] c:all)if(c[2].equals(dispCats.get(i)[0]))shown.add(c);ovCh.setAdapter(rowAdapter(shown,false,ovCh));ovCh.requestFocus();});
+              ovCats.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener(){public void onItemSelected(AdapterView<?>p,View v,int i,long id){if(i<dispCats.size()){shown.clear();for(String[] c:all)if(c[2].equals(dispCats.get(i)[0]))shown.add(c);ovCh.setAdapter(rowAdapter(shown,false,ovCh));}}public void onNothingSelected(AdapterView<?>p){}});
               ovCh.setOnItemClickListener((p,v,i,id)->{String[] c=shown.get(i);play(c);showOverlay();});
               ovCh.requestFocus();if(playIdx>=0)ovCh.setSelection(playIdx);});}catch(Exception ignored){}}).start();}
            void flip(int d){if(shown.isEmpty())return;playIdx=(playIdx+d+shown.size())%shown.size();String[] c=shown.get(playIdx);
